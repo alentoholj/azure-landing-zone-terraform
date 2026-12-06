@@ -45,3 +45,13 @@ jobs:
         permissions:
             contents: read
             id-token: write
+
+    connectivity:
+        name: connectivity
+        needs: governance
+        uses: ./.github/workflows/terraform-stack.yml
+        with:
+            stack: connectivity
+        permissions:
+            contents: read
+            id-token: write

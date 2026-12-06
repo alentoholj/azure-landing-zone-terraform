@@ -14,6 +14,10 @@ module "governance" {
       subscription_id       = var.management_subscription_id
       management_group_name = "crp-management"
     }
+    connectivity = {
+      subscription_id       = var.connectivity_subscription_id
+      management_group_name = "crp-connectivity"
+    }
   }
 
   enable_telemetry = false

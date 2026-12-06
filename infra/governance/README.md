@@ -20,7 +20,7 @@ Tenant Root Group
 └── crp-root
     ├── crp-platform
     │   ├── crp-management      ← management subscription
-    │   ├── crp-connectivity
+    │   ├── crp-connectivity    ← connectivity subscription
     │   ├── crp-identity
     │   └── crp-security
     ├── crp-landingzones
@@ -36,11 +36,13 @@ ALZ library (`platform/alz`, pinned in [`provider.tf`](provider.tf)).
 
 ## Notes
 
-- **Subscription placement**: the management subscription is placed in
-  `crp-management` here, because moving subscriptions is a management group
-  change. Its resources are deployed by the [management stack](../management/README.md).
-- **`imports.tf`** adopted the existing placement into state. It is a no-op
-  now and can be deleted; delete it before any destroy and redeploy.
+- **Subscription placement**: the platform subscriptions are placed here,
+  because moving subscriptions is a management group change. Their resources
+  are deployed by the [management](../management/README.md) and
+  [connectivity](../connectivity/README.md) stacks.
+- **`imports.tf`** adopts placements that already exist in Azure (subscriptions
+  created directly in their management group). Each block is a no-op once
+  applied and can be deleted; delete them before any destroy and redeploy.
 - **Telemetry** is disabled (`enable_telemetry = false`). AVM telemetry
   creates an ARM deployment at subscription scope.
 - **Permissions**: the pipeline identity needs Management Group Contributor
@@ -51,6 +53,7 @@ ALZ library (`platform/alz`, pinned in [`provider.tf`](provider.tf)).
 | Terraform variable | Source |
 | --- | --- |
 | `management_subscription_id` | GitHub variable `MANAGEMENT_SUBSCRIPTION_ID` (environment `crp-caf`) |
+| `connectivity_subscription_id` | GitHub variable `CONNECTIVITY_SUBSCRIPTION_ID` (environment `crp-caf`) |
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -84,6 +87,7 @@ ALZ library (`platform/alz`, pinned in [`provider.tf`](provider.tf)).
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_connectivity_subscription_id"></a> [connectivity\_subscription\_id](#input\_connectivity\_subscription\_id) | ID of the dedicated connectivity subscription, placed in the crp-connectivity management group. Its resources are deployed by the infra/connectivity stack. | `string` | n/a | yes |
 | <a name="input_management_subscription_id"></a> [management\_subscription\_id](#input\_management\_subscription\_id) | ID of the dedicated management subscription, placed in the crp-management management group. Its resources are deployed by the infra/management stack. | `string` | n/a | yes |
 
 ## Outputs
