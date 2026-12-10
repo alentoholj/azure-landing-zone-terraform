@@ -42,11 +42,12 @@ module "connectivity" {
         route_table_name_user_subnets = "rt-crp-hub-std-weu"
       }
 
-      # Every paid feature is off for the PoC (the module enables them by
-      # default). See README.md for what each one costs before enabling it.
+      # Paid features are off for the PoC (the module enables them by default),
+      # except a Basic firewall for a time-boxed test. See README.md for what
+      # each one costs before enabling it.
       enabled_resources = {
-        firewall                              = false
-        firewall_policy                       = false
+        firewall                              = true
+        firewall_policy                       = true
         bastion                               = false
         virtual_network_gateway_express_route = false
         virtual_network_gateway_vpn           = false
@@ -54,6 +55,32 @@ module "connectivity" {
         private_dns_resolver                  = false
         dns_resolver_policy                   = false
         nat_gateway                           = false
+      }
+
+      # Basic SKU (~300 EUR per month while it exists, billed hourly). Both the
+      # firewall and the policy default to Standard in this module, which costs
+      # about three times as much, so the SKU is set explicitly on both.
+      # Basic requires a management subnet and public IP, which the module adds.
+      firewall = {
+        name     = "fw-crp-hub-weu"
+        sku_tier = "Basic"
+
+        default_ip_configuration = {
+          public_ip_config = {
+            name = "pip-crp-fw-weu"
+          }
+        }
+
+        management_ip_configuration = {
+          public_ip_config = {
+            name = "pip-crp-fw-mgmt-weu"
+          }
+        }
+      }
+
+      firewall_policy = {
+        name = "fwp-crp-hub-weu"
+        sku  = "Basic"
       }
     }
   }

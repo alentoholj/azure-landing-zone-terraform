@@ -18,6 +18,23 @@ connectivity subscription with the
 | --- | --- |
 | Resource group | `rg-crp-connectivity-hub-weu` |
 | Hub virtual network | `vnet-crp-hub-weu` (`10.0.0.0/22`, West Europe) |
+| Azure Firewall (Basic, zones 1-3) | `fw-crp-hub-weu` |
+| Firewall policy (Basic, threat intelligence: Alert) | `fwp-crp-hub-weu` |
+| Firewall subnets | `AzureFirewallSubnet` (`10.0.0.64/26`), `AzureFirewallManagementSubnet` (`10.0.0.128/26`) |
+| Public IPs (Standard, static) | `pip-crp-fw-weu`, `pip-crp-fw-mgmt-weu` |
+| Route tables | `rt-crp-hub-fw-weu` (firewall subnet, `0.0.0.0/0` to Internet), `rt-crp-hub-std-weu` (for spoke and user subnets, `0.0.0.0/0` to the firewall) |
+
+## Firewall: time-boxed test
+
+The Basic firewall is enabled for a short test and is meant to be removed
+afterwards. While it exists it costs roughly 0.40 EUR per hour plus the two
+public IPs (about 300 EUR per month if left running), billed hourly. Creating
+or deleting it takes 15 to 30 minutes.
+
+To remove only the firewall, set `firewall` and `firewall_policy` to `false`
+in `enabled_resources` in [`main.tf`](main.tf) and deploy through a pull
+request. The firewall, policy, public IPs, firewall subnets and route tables
+are deleted; the resource group and hub virtual network stay.
 
 ## IP address plan
 
@@ -31,20 +48,20 @@ The module always carves a `/22` hub out of `default_hub_address_space`, so that
 value must be larger than `/22`; it is set to the region's `/16`. The module
 plans the hub subnets inside `10.0.0.0/22` (firewall `/26`, firewall
 management `/26`, Bastion `/26`, gateway `/27`, DNS resolver `/28`), so each
-fits when its feature is enabled. With every feature off, the hub has no
-subnets yet.
+fits when its feature is enabled. Only the firewall subnets exist at the moment.
 
 ## Deliberately disabled
 
-The module enables all of these by default. They are switched off in
-[`main.tf`](main.tf) and should be enabled one at a time, on purpose. Prices are
+The module enables all of these by default. Apart from the firewall, they are
+switched off in [`main.tf`](main.tf) and should be enabled one at a time, on
+purpose. Prices are
 rough monthly figures; check the Azure pricing calculator. Billing is hourly,
 so a short test followed by a destroy costs only the hours used.
 
 | Feature | Rough cost | Enable when |
 | --- | --- | --- |
 | DDoS Protection plan | ~2,700 EUR | Never for a PoC |
-| Azure Firewall + policy | Basic ~300 EUR, Standard ~900 EUR+ | Spokes need inspected egress or east-west traffic |
+| Azure Firewall + policy | Basic ~300 EUR, Standard ~900 EUR+ | **Enabled (Basic) for a time-boxed test**, see above |
 | VPN gateway | ~130 EUR+ | Site-to-site or point-to-site VPN |
 | ExpressRoute gateway | ~130 EUR+ (plus a circuit) | An ExpressRoute circuit exists |
 | Bastion | ~130 EUR+ | VMs need browser-based RDP/SSH |
@@ -108,6 +125,7 @@ so a short test followed by a destroy costs only the hours used.
 
 | Name | Description |
 | ---- | ----------- |
+| <a name="output_firewall_private_ip_addresses"></a> [firewall\_private\_ip\_addresses](#output\_firewall\_private\_ip\_addresses) | Private IP addresses of the hub firewalls, by hub key. Spoke route tables use these as next hop. |
 | <a name="output_hub_resource_group_name"></a> [hub\_resource\_group\_name](#output\_hub\_resource\_group\_name) | Name of the hub resource group. |
 | <a name="output_hub_virtual_network_names"></a> [hub\_virtual\_network\_names](#output\_hub\_virtual\_network\_names) | Names of the hub virtual networks, by hub key. |
 | <a name="output_hub_virtual_network_resource_ids"></a> [hub\_virtual\_network\_resource\_ids](#output\_hub\_virtual\_network\_resource\_ids) | Resource IDs of the hub virtual networks, by hub key. Spokes peer to these. |
