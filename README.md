@@ -51,9 +51,10 @@ Supply chain hardening:
   proposes updates weekly, at least 7 days after a release.
 - Tool binaries (terraform-docs, zizmor, TFLint, Trivy) are verified against a
   SHA-256 pinned in the workflow. Update the version and hash together.
-- `actions/checkout` never persists the GitHub token, and the stack workflow
-  receives no secrets from its caller; the plan passphrase is an environment
-  secret of `crp-caf`.
+- `actions/checkout` never persists the GitHub token.
+- The plan passphrase is an environment secret of `crp-caf`. The stack
+  workflow receives it through `secrets: inherit`, which environment secrets
+  need in reusable workflows; there are no repository-level secrets.
 
 ## Local development
 

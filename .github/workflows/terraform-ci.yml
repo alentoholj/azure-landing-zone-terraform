@@ -26,12 +26,18 @@ permissions:
 concurrency:
     group: terraform-${{ github.ref }}
     cancel-in-progress: false
+
+# secrets: inherit is required. TF_PLAN_PASSPHRASE is a crp-caf environment
+# secret, and without inherit it is empty inside the reusable workflow even
+# though its jobs run in that environment. The repository has no repo-level
+# secrets, so inherit exposes nothing else.
 jobs:
     governance:
         name: governance
         uses: ./.github/workflows/terraform-stack.yml
         with:
             stack: governance
+        secrets: inherit # zizmor: ignore[secrets-inherit]
         permissions:
             contents: read
             id-token: write
@@ -42,6 +48,7 @@ jobs:
         uses: ./.github/workflows/terraform-stack.yml
         with:
             stack: management
+        secrets: inherit # zizmor: ignore[secrets-inherit]
         permissions:
             contents: read
             id-token: write
@@ -52,6 +59,7 @@ jobs:
         uses: ./.github/workflows/terraform-stack.yml
         with:
             stack: connectivity
+        secrets: inherit # zizmor: ignore[secrets-inherit]
         permissions:
             contents: read
             id-token: write
