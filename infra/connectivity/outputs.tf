@@ -12,3 +12,8 @@ output "hub_virtual_network_names" {
   description = "Names of the hub virtual networks, by hub key."
   value       = module.connectivity.virtual_network_resource_names
 }
+
+output "firewall_private_ip_addresses" {
+  description = "Private IP addresses of the hub firewalls, by hub key. Spoke route tables use these as next hop."
+  value       = module.connectivity.firewall_private_ip_addresses
+}
