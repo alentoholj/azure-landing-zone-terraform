@@ -10,8 +10,10 @@ Each folder under `infra/` is an independent Terraform stack with its own state 
 | --- | --- | --- | --- |
 | `governance` | Management group hierarchy and subscription placement (`avm-ptn-alz`) | `governance.tfstate` | [infra/governance](infra/governance/README.md) |
 | `management` | Log Analytics workspace, data collection rules, AMA identity (`avm-ptn-alz-management`) | `management.tfstate` | [infra/management](infra/management/README.md) |
+| `connectivity` | Hub virtual network for hub-and-spoke, all paid features off (`avm-ptn-alz-connectivity-hub-and-spoke-vnet`) | `connectivity.tfstate` | [infra/connectivity](infra/connectivity/README.md) |
 
-Stacks are deployed in this order. Destroy in reverse order.
+Governance runs first; management and connectivity then run in parallel.
+Destroy management and connectivity before governance.
 
 ## Pipeline
 
