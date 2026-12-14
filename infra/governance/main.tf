@@ -3,7 +3,7 @@ locals {
 }
 module "governance" {
   source  = "Azure/avm-ptn-alz/azurerm"
-  version = "0.23.0"
+  version = "0.24.0"
 
   architecture_name  = "crp"
   location           = local.location
